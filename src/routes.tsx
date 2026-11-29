@@ -127,12 +127,13 @@ export const routes: RouteObject[] = [
     errorElement: EDITOR_ERROR,
     element: fullScreen(<StudioPage />)
   },
-  // Faz 29.4 (K328): "telefonda aç" imzalı önizleme (çerçevesiz).
-  { path: '/preview/:id', element: fullScreen(<PreviewPage />) },
   {
-    // Guest-facing invitation: rendered chrome-free outside the AppLayout.
-    path: '/invite/:id',
+    // Misafire açık çerçevesiz sayfalar tek sınırda (markasız, site bağlantısı yok): davetiye ve "telefonda aç" önizlemesi
+    // (K328, Faz 30 G1). Ortak ebeveyn: sınır misafir paketine bir kez girer (K237 payı dar).
     errorElement: <RouteError scope="guest" />,
-    element: fullScreen(<InvitePage />)
+    children: [
+      { path: '/preview/:id', element: fullScreen(<PreviewPage />) },
+      { path: '/invite/:id', element: fullScreen(<InvitePage />) }
+    ]
   },
 ];

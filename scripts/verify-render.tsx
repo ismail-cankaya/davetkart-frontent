@@ -458,6 +458,11 @@ async function routeErrors(): Promise<void> {
   check(guest.includes('data-route-error="guest"'), 'misafir sayfası kendi sınırında', guest.match(/data-route-error="\w+"/)?.[0] ?? 'sınır yok');
   check(!guest.includes('href="/"'), 'misafire site bağlantısı yok', 'ana sayfa bağlantısı var');
 
+  // Faz 30 (G1): "telefonda aç" önizlemesi misafir sayfası gibi kendi sınırında (ham hata ekranı değil).
+  const preview = await failingRoute('/preview/:id', '/preview/abc?expires=1&signature=x', boom);
+  check(preview.includes('data-route-error="guest"') && !preview.includes(RAW), 'önizleme sayfası misafir sınırında', preview.match(/data-route-error="\w+"/)?.[0] ?? preview.slice(0, 120));
+  check(!preview.includes('href="/"') && !preview.includes('fe02-boom'), 'önizlemede site bağlantısı ve hata ayrıntısı yok', 'bağlantı ya da ayrıntı var');
+
   const chunk = await failingRoute('/pricing', '/pricing', new TypeError('Failed to fetch dynamically imported module: /assets/PricingPage-x1.js'));
   check(chunk.includes('Sayfa yüklenemedi'), 'yüklenemeyen chunk için ayrı metin', 'genel metin çizildi');
 }
