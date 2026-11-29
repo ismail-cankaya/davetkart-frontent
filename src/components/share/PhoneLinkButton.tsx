@@ -11,6 +11,9 @@ import { duration, ease } from '../../utils/motion';
 import { LazyQrCode } from './LazyQrCode';
 import '../../i18nEditor';
 
+/** Sayfa bu bilgisayarın kendi adresinden mi açık (yalnızca yerel geliştirme): QR telefondan açılmaz. */
+const LOOPBACK = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/;
+
 /**
  * "Telefonda aç" (Faz 29.4, K328): sunucudan 24 saatlik imzalı önizleme bağlantısı alır, QR kodla gösterir. Bağlantı
  * yayınlanmamış değişiklikleri de gösterir; taslak davetiyede de çalışır. Ayrıntı: docs/rehber/src/components/share/PhoneLinkButton.md
@@ -93,6 +96,9 @@ function PhoneLinkCard({ link, onClose }: { link: PreviewLink; onClose: () => vo
           <LazyQrCode value={link.url} size={200} label={t('textEditor.share.qrLabel')} />
         </div>
         <p className="mt-3 text-center text-[12px] text-ink/80">{t('textEditor.phone.hint')}</p>
+        {LOOPBACK.test(window.location.hostname) && (
+          <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-[11px] text-amber-800">{t('textEditor.phone.localOnly')}</p>
+        )}
         <p className="mt-2 text-center text-[11px] text-muted">{t('textEditor.phone.expires', { time: until })}</p>
         <button
           type="button"

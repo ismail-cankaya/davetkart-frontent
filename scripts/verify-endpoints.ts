@@ -17,6 +17,7 @@ import { rsvpService } from '../src/services/rsvps';
 import { sendContactMessage } from '../src/services/contact';
 import { invitationService } from '../src/services/invitations';
 import { pendingChangesService } from '../src/services/pendingChanges';
+import { previewLinkService } from '../src/services/previewLink';
 import { paymentService } from '../src/services/payments';
 import { pricingService } from '../src/services/pricing';
 import { assistantService } from '../src/services/assistant';
@@ -671,6 +672,27 @@ async function main(): Promise<void> {
     { method: 'POST', url: `/public/email-verification/confirm${verifyQuery}` },
     '',
     () => accountService.confirmEmailVerification(verifyQuery),
+  );
+
+  // Faz 29.4 (K328) + Faz 30 (F30-02): imza göreli; bağlantı, sayfanın açıldığı adrese taşınır (yerelde QR telefondan açılır).
+  const signed = `/preview/${INVITATION_ID}?expires=1&signature=ab`;
+  const created: { link?: Awaited<ReturnType<typeof previewLinkService.create>> } = {};
+  await check(
+    'telefonda aç bağlantısı',
+    { method: 'POST', url: `/invitations/${INVITATION_ID}/preview-link` },
+    { data: { url: `http://localhost:3000${signed}`, expiresAt: '2026-12-01T10:00:00Z' } },
+    async () => {
+      created.link = await previewLinkService.create(INVITATION_ID, 'http://192.168.1.29:3000');
+    },
+  );
+  if (created.link?.url !== `http://192.168.1.29:3000${signed}`) {
+    fail(`telefonda aç bağlantısı sayfanın adresine taşınmadı: ${created.link?.url}`);
+  }
+  await check(
+    'imzalı önizleme',
+    { method: 'GET', url: `/public/invitations/${INVITATION_ID}/preview?expires=1&signature=ab` },
+    { data: { invitation: { ...INITIAL_INVITATION } } },
+    () => previewLinkService.open(INVITATION_ID, '?expires=1&signature=ab'),
   );
 
   await check('oturumlar', { method: 'GET', url: '/auth/sessions' }, { data: [] }, () => accountService.listSessions());

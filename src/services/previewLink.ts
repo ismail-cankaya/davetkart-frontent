@@ -6,17 +6,30 @@ export interface PreviewLink {
   expiresAt: string;
 }
 
+/** Bağlantının yolunu ve sorgusunu `origin`'e taşır (imza göreli, K328); çözülemezse olduğu gibi döner. */
+export function onOrigin(url: string, origin: string): string {
+  try {
+    const parsed = new URL(url, origin);
+    return `${origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return url;
+  }
+}
+
 /**
  * "Telefonda aç" (Faz 29.4, K328). Tembel modül: yalnızca düğme ve önizleme sayfası yükler.
  * Ayrıntı: docs/rehber/src/services/previewLink.md
  */
 export const previewLinkService = {
-  /** Sahibine 24 saatlik imzalı bağlantı. */
-  async create(id: string): Promise<PreviewLink> {
+  /**
+   * Sahibine 24 saatlik imzalı bağlantı; sayfanın açıldığı adrese taşınır (Faz 30, F30-02): yerelde sunucunun
+   * `FRONTEND_URL`'i `localhost` olsa da QR, telefonun ulaşabildiği adresi taşır. Canlıda iki adres aynıdır.
+   */
+  async create(id: string, origin: string | null = typeof window === 'undefined' ? null : window.location.origin): Promise<PreviewLink> {
     const { data } = await api.post<unknown>(`/invitations/${id}/preview-link`);
     const body = unwrapEnvelope(data) as Partial<PreviewLink>;
     if (typeof body?.url !== 'string' || typeof body.expiresAt !== 'string') throw new Error('Unexpected preview-link response shape');
-    return { url: body.url, expiresAt: body.expiresAt };
+    return { url: origin ? onOrigin(body.url, origin) : body.url, expiresAt: body.expiresAt };
   },
 
   /**

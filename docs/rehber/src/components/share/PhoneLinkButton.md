@@ -7,3 +7,7 @@ değişiklikleri de gösterir ve taslak davetiyede de çalışır; pencere bunun
 Faz 30:
 
 - QR `LazyQrCode` ile (F30-01); parça yüklenemezse bağlantı ve kopyala çalışmaya devam eder.
+- Bağlantı sayfanın açıldığı adrese taşınır (F30-02, `previewLinkService.create`): yerelde sunucunun `FRONTEND_URL`'i
+  `localhost:3000` olsa da QR, bilgisayarın ağ adresini taşır.
+- Sayfa `localhost` / `127.x` / `[::1]` ile açıksa pencerede sarı not (`textEditor.phone.localOnly`): QR yalnızca o
+  bilgisayarda açılır; telefondan okutmak için site ağ adresiyle açılmalı. Canlıda görünmez.

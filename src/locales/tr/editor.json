@@ -275,6 +275,7 @@
     "failed": "Önizleme bağlantısı oluşturulamadı.",
     "banner": "Önizleme · misafirler bu hâli henüz görmüyor",
     "missing": "Önizleme bağlantısının süresi dolmuş ya da bağlantı hatalı.",
-    "loading": "Önizleme yükleniyor…"
+    "loading": "Önizleme yükleniyor…",
+    "localOnly": "Bu sayfa localhost ile açık: QR yalnızca bu bilgisayarda çalışır. Telefondan okutmak için siteyi bilgisayarın ağ adresiyle (ör. http://192.168.1.x:3000) açın."
   }
 }
