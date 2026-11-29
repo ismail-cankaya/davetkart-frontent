@@ -46,3 +46,22 @@ Kaydet iframe'e anında yansır; Ctrl+Z odak iframe'deyken de çalışır (`useF
 
 Portal içeriği iframe'de `<main aria-label={title}>` içinde çizilir; misafir sayfasının kökü de `<main>` olduğundan
 şablonlar aynı yapıyı görür. Ad zorunlu: stüdyo ve panelin kendi `main`'i var (axe `landmark-unique`).
+
+## Ölçüm ve kaydırma çubuğu döngüsü (Faz 30, F30-03)
+
+**Belirti:** Galaxy A34 5G (Android 16, Chrome 158) stüdyoda tuval dokunmadan sürekli titriyordu. Telefonda
+4 saniyede 216 karede iframe 126 farklı konumda, 215 yerleşim kayması, 430 stil yazımı ölçüldü.
+
+**Neden:** Tuval, içeriğin boyutunu kendi kaydırma kutusunun `clientWidth`/`clientHeight`'ından alıyordu. Bu cihazın
+Chrome'u yer kaplayan 6 px kaydırma çubuğu kullanır; çubuk görünce kutu 384×622'den 378×619'a iner, içerik küçülür,
+çubuk kaybolur, kutu büyür, içerik büyür... Genişlik/yükseklik geçişi (500 ms) ve ortalanmış `absolute` katman taşmayı
+her karede yeniden üretti. Emülasyon, iOS ve çoğu telefon kaydırma çubuğunu üst üste çizer (0 px): döngü orada oluşmaz.
+Tetik, açılıştaki tek bir boyut değişimidir (yazı tipi, adres çubuğu, döndürme).
+
+**Çözüm:** Ölçülen kutu (`areaRef`) `overflow-hidden`; kaydırma içteki ayrı kapta (`data-lenis-prevent`). Kaydırma
+çubuğu ölçüyü artık değiştiremez. Boyut dönüşümden bağımsız okunur (ilk okuma hesaplanmış stil, sonra
+`ResizeObserver.contentRect`) ve aşağı yuvarlanır: kesirli kutu (622,44 px) içeriği yarım piksel bile taşırmaz.
+
+**Sınama:** masaüstü Chromium, Playwright'ın `--hide-scrollbars`'ı kapalı (6 px çubuk), 384×734 pencere, bir anlık
+daraltma: düzeltmeden önce döngü kalıcı (karede ~2 stil yazımı), sonra tek durum. Telefonda yeniden ölçüm: 241 karede
+tek durum, 0 kayma, 0 değişim.

@@ -84,12 +84,20 @@ export function DeviceCanvas({
     ? { width: Math.max(area.width, 320), height: Math.max(area.height - insetBottom, 320), bezel: 0, radius: 0 }
     : DEVICE_VIEWPORTS[device];
 
+  // Ölçülen kutu kaydırılmaz: yer kaplayan kaydırma çubuğu ölçüyü değiştirip döngü kuramaz (Faz 30, F30-03).
+  // Kesirli boy aşağı yuvarlanır; içerik kutuyu yarım piksel bile aşmaz.
   useLayoutEffect(() => {
     const el = areaRef.current;
     if (!el) return;
-    const measure = () => setArea({ width: el.clientWidth, height: el.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
+    // Yerleşim boyu (dönüşümden bağımsız): ilk okuma hesaplanmış stilden, sonrası gözlemcinin `contentRect`'inden.
+    const apply = (rawWidth: number, rawHeight: number) => {
+      const width = Math.floor(rawWidth);
+      const height = Math.floor(rawHeight);
+      setArea((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+    };
+    const style = getComputedStyle(el);
+    apply(parseFloat(style.width) || 0, parseFloat(style.height) || 0);
+    const observer = new ResizeObserver(([entry]) => entry && apply(entry.contentRect.width, entry.contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -194,36 +202,38 @@ export function DeviceCanvas({
   const outerH = viewport.height + viewport.bezel * 2;
 
   return (
-    <div ref={areaRef} data-lenis-prevent className={cn('relative h-full w-full overflow-auto', className)}>
-      <div className={cn('flex min-h-full min-w-full items-center justify-center', !bare && 'p-6')} style={{ paddingBottom: bare ? insetBottom : 24 + insetBottom }}>
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: scale > 0 ? 1 : 0, y: 0 }}
-          transition={{ duration: duration.panel, ease: ease.out }}
-          className="relative shrink-0 transition-[width,height] duration-500 ease-out"
-          style={{ width: outerW * scale, height: outerH * scale }}
-        >
-          <div
-            className="absolute left-0 top-0 origin-top-left transition-transform duration-500 ease-out"
-            style={{ width: outerW, height: outerH, transform: `scale(${scale || 1})` }}
+    <div ref={areaRef} className={cn('relative h-full w-full overflow-hidden', className)}>
+      <div data-lenis-prevent className="h-full w-full overflow-auto">
+        <div className={cn('flex min-h-full min-w-full items-center justify-center', !bare && 'p-6')} style={{ paddingBottom: bare ? insetBottom : 24 + insetBottom }}>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: scale > 0 ? 1 : 0, y: 0 }}
+            transition={{ duration: duration.panel, ease: ease.out }}
+            className="relative shrink-0 transition-[width,height] duration-500 ease-out"
+            style={{ width: outerW * scale, height: outerH * scale }}
           >
             <div
-              className="relative h-full w-full bg-[#0f1412] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-              style={{ borderRadius: viewport.radius, padding: viewport.bezel }}
+              className="absolute left-0 top-0 origin-top-left transition-transform duration-500 ease-out"
+              style={{ width: outerW, height: outerH, transform: `scale(${scale || 1})` }}
             >
-              {device === 'phone' && !bare && (
-                <span aria-hidden className="absolute left-1/2 top-[18px] z-10 h-[26px] w-[110px] -translate-x-1/2 rounded-full bg-black" />
-              )}
-              <iframe
-                ref={frameRef}
-                title={title}
-                srcDoc={FRAME_DOC}
-                className="block border-0 bg-white"
-                style={{ width: viewport.width, height: viewport.height, borderRadius: bare ? 0 : Math.max(viewport.radius - viewport.bezel, 6) }}
-              />
+              <div
+                className="relative h-full w-full bg-[#0f1412] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                style={{ borderRadius: viewport.radius, padding: viewport.bezel }}
+              >
+                {device === 'phone' && !bare && (
+                  <span aria-hidden className="absolute left-1/2 top-[18px] z-10 h-[26px] w-[110px] -translate-x-1/2 rounded-full bg-black" />
+                )}
+                <iframe
+                  ref={frameRef}
+                  title={title}
+                  srcDoc={FRAME_DOC}
+                  className="block border-0 bg-white"
+                  style={{ width: viewport.width, height: viewport.height, borderRadius: bare ? 0 : Math.max(viewport.radius - viewport.bezel, 6) }}
+                />
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
       {/* Misafir sayfası gibi `main` içinde; adlı, çünkü sayfanın kendi `main`'i de var (axe landmark-unique, Faz 29.5). */}
       {body && createPortal(<main aria-label={title} className="flex h-full w-full flex-col">{children(framedEditor)}</main>, body)}
