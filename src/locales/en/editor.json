@@ -230,6 +230,7 @@
     "more": "Other apps",
     "qr": "Scan with a phone",
     "qrLabel": "QR code of the invitation link",
+    "qrFailed": "The QR code couldn't load. You can still copy and share the link.",
     "close": "Close",
     "message": "Our invitation: {{url}}"
   },

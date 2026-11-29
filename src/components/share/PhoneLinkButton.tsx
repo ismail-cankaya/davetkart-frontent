@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
@@ -8,9 +8,8 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { toast } from '../ui/Toast';
 import { toDisplayError } from '../../utils/toDisplayError';
 import { duration, ease } from '../../utils/motion';
+import { LazyQrCode } from './LazyQrCode';
 import '../../i18nEditor';
-
-const QrCode = lazy(() => import('./QrCode'));
 
 /**
  * "Telefonda aç" (Faz 29.4, K328): sunucudan 24 saatlik imzalı önizleme bağlantısı alır, QR kodla gösterir. Bağlantı
@@ -91,9 +90,7 @@ function PhoneLinkCard({ link, onClose }: { link: PreviewLink; onClose: () => vo
           </button>
         </div>
         <div className="mt-4 flex justify-center">
-          <Suspense fallback={<div className="h-[200px] w-[200px] animate-pulse rounded-2xl bg-white" />}>
-            <QrCode value={link.url} size={200} label={t('textEditor.share.qrLabel')} />
-          </Suspense>
+          <LazyQrCode value={link.url} size={200} label={t('textEditor.share.qrLabel')} />
         </div>
         <p className="mt-3 text-center text-[12px] text-ink/80">{t('textEditor.phone.hint')}</p>
         <p className="mt-2 text-center text-[11px] text-muted">{t('textEditor.phone.expires', { time: until })}</p>

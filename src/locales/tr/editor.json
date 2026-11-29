@@ -230,6 +230,7 @@
     "more": "Diğer uygulamalar",
     "qr": "Telefonla okutun",
     "qrLabel": "Davetiye bağlantısının QR kodu",
+    "qrFailed": "QR kodu yüklenemedi. Bağlantıyı kopyalayıp paylaşabilirsiniz.",
     "close": "Kapat",
     "message": "Davetiyemiz: {{url}}"
   },

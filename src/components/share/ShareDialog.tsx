@@ -1,14 +1,13 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, MessageCircle, Share2, X } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { toast } from '../ui/Toast';
+import { LazyQrCode } from './LazyQrCode';
 import { duration, ease } from '../../utils/motion';
 import '../../i18nEditor';
-
-const QrCode = lazy(() => import('./QrCode'));
 
 /** Telefonda (dokunmatik + Web Share) cihazın kendi paylaşım menüsü kullanılır (K327). */
 function nativeShareAvailable(): boolean {
@@ -85,9 +84,7 @@ function ShareCard({ url, title, onClose }: { url: string; title: string; onClos
         </div>
 
         <div className="mt-4 flex flex-col items-center gap-2">
-          <Suspense fallback={<div className="h-[184px] w-[184px] animate-pulse rounded-2xl bg-white" />}>
-            <QrCode value={url} label={t('textEditor.share.qrLabel')} />
-          </Suspense>
+          <LazyQrCode value={url} label={t('textEditor.share.qrLabel')} />
           <p className="text-[11px] text-muted">{t('textEditor.share.qr')}</p>
         </div>
 
